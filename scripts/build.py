@@ -170,7 +170,7 @@ def page(cfg,current,content,toc,title,nav,source,home=False):
     menu='' if home else f'<button id="menu" class="menu icon-button" aria-label="Toggle documentation navigation" title="Toggle documentation navigation" aria-expanded="false">{icon("menu")}</button>'
     sidebar_html='' if home else f'<aside class="sidebar"><label class="search-wrap">{icon("search")}<input class="search" id="search" type="search" aria-label="Search documentation" placeholder="Search docs…"></label><div class="search-results" id="results" aria-live="polite" hidden></div><nav aria-label="Documentation">{sidebar}</nav></aside>'
     return f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" type="image/png" href="{url('assets/icon.png')}">
 <title>{esc(cfg["name"])} — {esc("Open Avatar Protocol" if home else title)}</title><meta name="description" content="{esc(cfg["description"])}">
 <link rel="stylesheet" href="{url("assets/style.css")}"><script defer src="{url("assets/site.js")}"></script></head>
 <body data-root="{esc(root)}">
