@@ -174,7 +174,7 @@ def page(cfg,current,content,toc,title,nav,source,home=False):
 <title>{esc(cfg["name"])} — {esc("Open Avatar Protocol" if home else title)}</title><meta name="description" content="{esc(cfg["description"])}">
 <link rel="stylesheet" href="{url("assets/style.css")}"><script defer src="{url("assets/site.js")}"></script></head>
 <body data-root="{esc(root)}">
-<header class="header"><div class="header-inner">{menu}<a class="brand" href="{url("index.html")}" aria-label="{esc(cfg["name"])} home"><span class="mark" aria-hidden="true">vP</span>{esc(cfg["name"])}</a><nav class="top-nav" aria-label="Main">{top}</nav><div class="header-actions"><button class="theme icon-button" id="theme" aria-label="Switch color theme" title="Theme: Auto">{icon("theme")}</button></div></div></header>
+<header class="header"><div class="header-inner">{menu}<a class="brand" href="{url("index.html")}" aria-label="{esc(cfg["name"])} home"><img class="logo" src="{url('assets/icon.png')}" alt="">{esc(cfg["name"])}</a><nav class="top-nav" aria-label="Main">{top}</nav><div class="header-actions"><button class="theme icon-button" id="theme" aria-label="Switch color theme" title="Theme: Auto">{icon("theme")}</button></div></div></header>
 <div class="layout{" landing-layout" if home else ""}">{sidebar_html}<main class="{"home" if home else "docs"}">{main}</main>{"" if home else outline}</div>
 </body></html>'''
 
