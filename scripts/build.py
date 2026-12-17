@@ -127,61 +127,106 @@ def convert(doc,current,docs_map):
     return rendered,toc,title," ".join(tree.text_content().split())
 
 
+ICONS = {
+    "book": '<path d="M12 7c-2.5-2-5.5-2-9-1v13c3.5-1 6.5-1 9 1s5.5-2 9-1V6c-3.5-1-6.5-1-9 1Z"/><path d="M12 7v13"/>',
+    "git": '<circle cx="6" cy="5" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="19" r="2"/><path d="M6 7v10M18 8v2a4 4 0 0 1-4 4H6"/>',
+    "file": '<path d="M7 3h7l4 4v14H7zM14 3v5h5M10 12h5m-5 4h5"/>',
+    "search": '<circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/>',
+    "menu": '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    "theme": '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none"/>',
+    "list": '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+}
+
+def icon(key):
+    return '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+ICONS[key]+'</svg>'
+
+
 def page(cfg,current,content,toc,title,nav,source,home=False):
     root=rel("index.html",current).removesuffix("index.html")
     def url(target): return esc(rel(target,current))
-    def item(label,target):
+    def item(label,target,kind="file"):
         active=' aria-current="page"' if target==current else ""
-        return f'<a href="{url(target)}"{active}>{esc(label)}</a>'
+        return f'<a href="{url(target)}"{active}>{icon(kind)}<span>{esc(label)}</span></a>'
     docs_link=nav[0][1] if nav else "index.html"
-    top=item("Overview","index.html")+item("Documentation",docs_link)+f'<a href="{esc(cfg["github"])}">GitHub ↗</a>'
-    sidebar='<div class="side-label">Project</div>'+item("Overview","index.html")+'<div class="side-label">Documentation</div>'+''.join(item(a,b) for a,b in nav)
-    sidebar+=f'<div class="side-external"><a href="{esc(cfg["project"])}">Project board ↗</a><a href="{esc(cfg["github"])}">Source on GitHub ↗</a></div>'
-    outline='<aside class="toc"><strong>On this page</strong>'+''.join(f'<a class="level{level}" href="#{esc(id_)}">{esc(text)}</a>' for id_,text,level in toc)+'</aside>' if toc else '<aside></aside>'
+    top=item("Documentation",docs_link,"book")+f'<a href="{esc(cfg["github"])}">{icon("git")}<span>GitHub</span></a>'
+    # Brand provides home navigation; docs sidebar is for page-level links only.
+    sidebar='<div class="side-label">Documentation</div>'+''.join(item(a,b) for a,b in nav)
+    outline='<aside class="toc"><strong>'+icon("list")+' On this page</strong>'+''.join(f'<a class="level{level}" href="#{esc(id_)}">{esc(text)}</a>' for id_,text,level in toc)+'</aside>' if toc else '<aside></aside>'
     if home:
-        hero=f'''<section class="hero"><h1>Intelligence takes shape.</h1><p>{esc(cfg["description"])}</p><div class="cta"><a class="button primary" href="{url(docs_link)}">Read documentation →</a><a class="button" href="{esc(cfg["github"])}">View on GitHub ↗</a></div></section>'''
-        card=f'<section class="card"><div class="card-head"><span>README.md</span>{source}</div><article class="markdown">{content}</article></section>'
-        cards='<div class="doc-grid">'+''.join(f'<a class="doc-link" href="{url(target)}"><strong>{esc(label)} →</strong><span>Documentation</span></a>' for label,target in nav[:4])+'</div>' if nav else ''
-        main=hero+card+cards
+        # Keep every README block, but render its opening section as the hero.
+        # No added slogan or duplicate project description.
+        tree=lx.fragment_fromstring(content,create_parent="div")
+        opening=[]; rest=[]; section_started=False
+        for node in tree:
+            if node.tag in ("h2","h3"): section_started=True
+            (rest if section_started else opening).append(lx.tostring(node,encoding="unicode",method="html"))
+        intro=(esc(tree.text) if tree.text else "")+"".join(opening)
+        remainder="".join(rest)
+        hero=f'<section class="hero"><article class="markdown">{intro}</article></section>'
+        main=hero+f'<article class="markdown landing-content">{remainder}</article>'
+        if source and source.startswith("<span>"): main+=f'<div class="source-note">{source}</div>'
     else:
-        main=f'<div class="breadcrumb"><a href="{url("index.html")}">Home</a><span>/</span><span>{esc(title)}</span></div><article class="markdown">{content}</article><div class="breadcrumb">{source}</div>'
+        main=f'<article class="markdown">{content}</article>'
+    menu='' if home else f'<button id="menu" class="menu icon-button" aria-label="Toggle documentation navigation" title="Toggle documentation navigation" aria-expanded="false">{icon("menu")}</button>'
+    sidebar_html='' if home else f'<aside class="sidebar"><label class="search-wrap">{icon("search")}<input class="search" id="search" type="search" aria-label="Search documentation" placeholder="Search docs…"></label><div class="search-results" id="results" aria-live="polite" hidden></div><nav aria-label="Documentation">{sidebar}</nav></aside>'
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(cfg["name"])} — {esc("Open Avatar Protocol" if home else title)}</title><meta name="description" content="{esc(cfg["description"])}">
 <link rel="stylesheet" href="{url("assets/style.css")}"><script defer src="{url("assets/site.js")}"></script></head>
 <body data-root="{esc(root)}">
-<header class="header"><div class="header-inner"><button id="menu" class="menu" aria-label="Toggle navigation" aria-expanded="false">Menu</button><a class="brand" href="{url("index.html")}"><span class="mark" aria-hidden="true">vP</span>{esc(cfg["name"])}</a><nav class="top-nav" aria-label="Main">{top}</nav><div class="header-actions"><button class="theme" id="theme" aria-label="Switch color theme">Theme: Auto</button></div></div></header>
-<div class="layout"><aside class="sidebar"><input class="search" id="search" type="search" aria-label="Search documentation" placeholder="Search docs…"><div class="search-results" id="results" aria-live="polite" hidden></div><nav aria-label="Documentation">{sidebar}</nav></aside><main class="{"home" if home else "docs"}">{main}</main>{outline}</div>
-<footer class="footer"><span>{esc(cfg["name"])} · Open protocol</span><a href="{esc(cfg["github"])}">GitHub organization ↗</a></footer>
+<header class="header"><div class="header-inner">{menu}<a class="brand" href="{url("index.html")}" aria-label="{esc(cfg["name"])} home"><span class="mark" aria-hidden="true">vP</span>{esc(cfg["name"])}</a><nav class="top-nav" aria-label="Main">{top}</nav><div class="header-actions"><button class="theme icon-button" id="theme" aria-label="Switch color theme" title="Theme: Auto">{icon("theme")}</button></div></div></header>
+<div class="layout{" landing-layout" if home else ""}">{sidebar_html}<main class="{"home" if home else "docs"}">{main}</main>{"" if home else outline}</div>
 </body></html>'''
 
 
 def build(sync=False):
     cfg=json.loads((ROOT/"site.json").read_text())
+    if OUT.exists():
+        shutil.rmtree(OUT)
     OUT.mkdir(exist_ok=True)
     shutil.copytree(ROOT/"assets",OUT/"assets",dirs_exist_ok=True)
     readme={"text":(ROOT/"content/README.md").read_text(),"label":"Overview","source_path":"content/README.md"}
-    if sync and cfg.get("readme"):
-        src=cfg["readme"]; path=safe_path(src["path"])
-        try:
-            with urlopen(remote_url(src,path,True),timeout=15) as response:
-                text=response.read(2_000_001)
-                if len(text)>2_000_000: raise ValueError("README too large")
-                readme.update(text=text.decode(),source_path=path,remote=src)
-        except (OSError,ValueError) as error:
-            print(f"WARNING: Organization README unavailable; using local starter. ({type(error).__name__})")
     with tempfile.TemporaryDirectory() as temp:
-        docs_dir=ROOT/"docs"; external=None
+        clones={}
+        def clone_source(src):
+            key=(repository(src),src.get("ref","main"))
+            if key not in clones:
+                destination=Path(temp)/f"repo-{len(clones)}"
+                subprocess.run(["git","clone","--depth","1","--branch",key[1],
+                                f"https://github.com/{key[0]}.git",str(destination)],check=True,
+                                env={**os.environ,"GIT_TERMINAL_PROMPT":"0"})
+                clones[key]=destination
+            return clones[key]
+
+        def resolve_case(root,path):
+            current=root
+            for part in PurePosixPath(safe_path(path)).parts:
+                if (current/part).exists(): current/=part; continue
+                matches=[p for p in current.iterdir() if p.name.casefold()==part.casefold()] if current.is_dir() else []
+                if len(matches)==1: current=matches[0]
+                else: return current/part
+            return current
+
+        if sync and cfg.get("readme"):
+            src=cfg["readme"]; repo=clone_source(src)
+            path=resolve_case(repo,src["path"])
+            if path.is_file() and not path.is_symlink():
+                readme.update(text=path.read_text(encoding="utf-8"),source_path=path.relative_to(repo).as_posix(),remote=src)
+            else:
+                print(f"WARNING: README {src['path']} not found in {src['repository']}; using local starter.")
+        docs_dir=ROOT/"docs"; external=None; missing_docs=False
         if sync and cfg.get("external_docs"):
-            external=cfg["external_docs"]; clone=Path(temp)/"repository"
-            subprocess.run(["git","clone","--depth","1","--branch",external.get("ref","main"),
-                            f'https://github.com/{repository(external)}.git',str(clone)],check=True,
-                            env={**os.environ,"GIT_TERMINAL_PROMPT":"0"})
-            docs_dir=clone/safe_path(external.get("path","docs"))
-            if not docs_dir.is_dir(): raise ValueError("External docs folder not found")
-        files=sorted(p for p in docs_dir.rglob("*.md") if p.is_file() and not p.is_symlink())
+            external=cfg["external_docs"]; clone=clone_source(external)
+            docs_dir=resolve_case(clone,external.get("path","docs"))
+            missing_docs=not docs_dir.is_dir()
+            if missing_docs:
+                print(f"WARNING: No docs folder at {external.get('path','docs')} in {external['repository']}; publishing landing page and documentation availability message.")
+            else:
+                actual_prefix=docs_dir.relative_to(clone).as_posix()
+                if readme.get("remote") and (repository(readme["remote"]),readme["remote"].get("ref","main"))==(repository(external),external.get("ref","main")):
+                    readme["docs_prefix"]=actual_prefix
+        files=sorted(p for p in docs_dir.rglob("*") if p.is_file() and not p.is_symlink() and p.suffix.lower()==".md") if not missing_docs else []
         keys={p.relative_to(docs_dir).as_posix():p for p in files}
-        if not keys: raise ValueError("No Markdown docs found")
         docs_map={k:output_doc(k) for k in keys}
         labels={x["file"]:x["label"] for x in cfg.get("navigation",[]) if x["file"] in keys}
         order=list(labels)+sorted(keys.keys()-labels.keys())
@@ -190,9 +235,11 @@ def build(sync=False):
             path=keys[key]; source_path="docs/"+key
             doc={"text":path.read_text(encoding="utf-8"),"source_path":source_path,"label":labels.get(key,path.stem.replace("-"," ").title())}
             if external:
-                prefix=safe_path(external.get("path","docs"))
+                prefix=actual_prefix
                 doc.update(source_path=prefix+"/"+key,remote=external,docs_prefix=prefix)
             docs.append((docs_map[key],doc))
+        if not docs:
+            docs=[("docs/index.html",{"text":"# Documentation\n\nDocumentation is not available in the configured source yet. Check the project repository for updates.","source_path":"docs/index.md","label":"Documentation"})]
         nav=[(d["label"],target) for target,d in docs]
         index=[]
         for target,doc in [("index.html",readme),*docs]:

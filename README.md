@@ -1,7 +1,7 @@
 # vPBodi documentation website
 
 A lightweight GitHub Pages website for the vPBodi organization. It uses
-GitHub-inspired colors, a responsive layout, a documentation sidebar, an
+GitHub-inspired blue accents, a README-driven landing page, a responsive documentation sidebar, an
 on-page outline, a theme switcher and local full-text document search.
 
 The generated site serves ordinary static HTML, CSS and JavaScript. No server,
@@ -22,53 +22,52 @@ API token or hosted database is required.
    necessary. The deployment job will show the actual website URL.
 
 The workflow uses the GitHub Pages deployment artifact, rebuilds on pushes to
-main and runs an hourly refresh to retrieve changes from the organization README.
+main and runs an hourly refresh to retrieve changes from the project README and documentation.
 If your default branch is different, update the push filter in the workflow.
 Branch and organization policies may require enabling or approving Pages.
 
 ## Content sources
 
-The organization homepage README is fetched from the following configurable
-source during deployment, based on the organization name used in the project:
+The landing page renders the README itself: its opening blocks form the large
+intro, remaining sections appear directly on the page, without a README card
+or duplicate headline. The source defaults to the project repository:
 
 ```json
 "readme": {
-  "repository": "vpbodi-project/.github",
+  "repository": "vpbodi-project/vpbodi",
   "ref": "main",
-  "path": "profile/README.md"
-}
-```
-
-If it is unavailable (for example if the repository is private or uses another
-branch), the site uses `content/README.md` and labels it as a local starter.
-No private repository data is automatically requested. To use the local
-README permanently, set `readme` to `null`.
-
-The site includes draft starter documentation under `docs/`. These examples
-are not an official protocol specification. Replace them with your actual
-documentation as the project develops. Markdown files in nested folders are
-also supported and automatically added to navigation. Set the preferred order
-and display names in the `navigation` array of `site.json`.
-
-If your docs live in a different public repository, configure:
-
-```json
+  "path": "README.md"
+},
 "external_docs": {
-  "repository": "vpbodi-project/protocol",
+  "repository": "vpbodi-project/vpbodi",
   "ref": "main",
   "path": "docs"
 }
 ```
 
-This example repository name is illustrative; replace it with the real
-repository. The workflow clones the source and renders the Markdown at build
-time. Links between Markdown pages in the chosen docs folder are resolved to
-the hosted site. Relative links to other files in a remote repository resolve
-to GitHub or raw URLs. Local images and PDF files under `docs/` are copied to
-the website. Raw HTML is limited to safe documentation markup; scripts,
-iframes, embedded SVG and arbitrary styles from the source README are removed.
+Replace the repository, ref or paths if yours differ. The website clones each
+unique public repository/branch once per deployment, so both contents come
+from the same revision when configured identically. File and folder lookups
+tolerate a unique case-insensitive match. Links within the selected docs are
+rewritten to the website when possible. The `navigation` array determines the
+preferred ordering; other Markdown files are automatically listed.
 
-If the organization README already embeds your status PNG using a picture tag,
+If a configured repository cannot be cloned, deployment fails rather than
+overwriting the last deploy. If the repository succeeds but its README is
+missing, a clearly labeled local starter is used. If the docs directory is
+missing or empty, a documentation availability page is generated rather than
+failing or silently substituting draft docs.
+
+For offline preview, or to host your own content directly in this repository,
+set the remote source fields to `null` and maintain `content/README.md` and
+`docs/`. Their included contents are non-normative starter drafts.
+
+Markdown files are rendered with Pandoc. Raw HTML is limited to safe
+documentation markup; scripts, iframes, embedded SVG and arbitrary styles
+from source content are removed. Assets in public remote repositories are
+linked to raw URLs; supported local images and PDFs under docs are copied.
+
+If the project README already embeds your status PNG using a picture tag,
 that markup is supported. Image URLs must be publicly accessible. The build
 does not invent progress data or automatically generate a status image.
 

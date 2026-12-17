@@ -5,7 +5,8 @@
   try { chosen = localStorage.getItem('vpbodi-theme') || 'system'; } catch {}
   const apply = () => {
     if (chosen === 'system') root.removeAttribute('data-theme'); else root.dataset.theme = chosen;
-    theme.textContent = chosen === 'system' ? 'Theme: Auto' : 'Theme: ' + (chosen === 'dark' ? 'Dark' : 'Light');
+    const label = chosen === 'system' ? 'Theme: Auto' : 'Theme: ' + (chosen === 'dark' ? 'Dark' : 'Light');
+    theme.title = label; theme.setAttribute('aria-label', label + '. Switch color theme');
   };
   apply();
   theme.addEventListener('click', () => {
@@ -14,14 +15,14 @@
     apply();
   });
   const menu = document.querySelector('#menu');
-  menu.addEventListener('click', () => {
+  if (menu) menu.addEventListener('click', () => {
     const open = document.querySelector('.sidebar').classList.toggle('open');
     menu.setAttribute('aria-expanded', String(open));
   });
   const search = document.querySelector('#search');
   const results = document.querySelector('#results');
   let index;
-  search.addEventListener('input', async () => {
+  if (search) search.addEventListener('input', async () => {
     const query = search.value.trim().toLowerCase();
     results.replaceChildren();
     results.hidden = !query;
