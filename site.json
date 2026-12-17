@@ -4,11 +4,15 @@
   "github": "https://github.com/vpbodi-project",
   "project": "https://github.com/orgs/vpbodi-project/projects/1",
   "readme": {
-    "repository": "vpbodi-project/.github",
+    "repository": "vpbodi-project/vpbodi",
     "ref": "main",
     "path": "profile/README.md"
   },
-  "external_docs": null,
+  "external_docs": {
+    "repository": "vpbodi-project/vpbodi",
+    "ref": "main",
+    "path": "docs"
+  },
   "navigation": [
     {"file": "getting-started.md", "label": "Getting started"},
     {"file": "protocol.md", "label": "Protocol overview"},
