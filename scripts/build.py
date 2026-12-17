@@ -135,6 +135,7 @@ ICONS = {
     "menu": '<path d="M4 6h16M4 12h16M4 18h16"/>',
     "theme": '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none"/>',
     "list": '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+    "github": '<path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77A5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.4 13.4 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/>',
 }
 
 def icon(key):
@@ -148,7 +149,7 @@ def page(cfg,current,content,toc,title,nav,source,home=False):
         active=' aria-current="page"' if target==current else ""
         return f'<a href="{url(target)}"{active}>{icon(kind)}<span>{esc(label)}</span></a>'
     docs_link=nav[0][1] if nav else "index.html"
-    top=item("Documentation",docs_link,"book")+f'<a href="{esc(cfg["github"])}">{icon("git")}<span>View on GitHub</span></a>'
+    top=item("Documentation",docs_link,"book")+f'<a href="{esc(cfg["github"])}">{icon("github")}<span>View on GitHub</span></a>'
     # Brand provides home navigation; docs sidebar is for page-level links only.
     sidebar='<div class="side-label">Documentation</div>'+''.join(item(a,b) for a,b in nav)
     outline='<aside class="toc"><strong>'+icon("list")+' On this page</strong>'+''.join(f'<a class="level{level}" href="#{esc(id_)}">{esc(text)}</a>' for id_,text,level in toc)+'</aside>' if toc else '<aside></aside>'
