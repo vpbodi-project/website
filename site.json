@@ -1,0 +1,18 @@
+{
+  "name": "vPBodi",
+  "description": "Open protocol for adaptive, expressive and evolving AI avatars.",
+  "github": "https://github.com/vpbodi-project",
+  "project": "https://github.com/orgs/vpbodi-project/projects/1",
+  "readme": {
+    "repository": "vpbodi-project/.github",
+    "ref": "main",
+    "path": "profile/README.md"
+  },
+  "external_docs": null,
+  "navigation": [
+    {"file": "getting-started.md", "label": "Getting started"},
+    {"file": "protocol.md", "label": "Protocol overview"},
+    {"file": "roadmap.md", "label": "Roadmap"},
+    {"file": "contributing.md", "label": "Contributing"}
+  ]
+}
