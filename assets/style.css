@@ -42,7 +42,7 @@ a:focus-visible,button:focus-visible,input:focus-visible {outline:2px solid var(
 .search-results p {font-size:13px;color:var(--muted);margin:0}
 .breadcrumb {font-size:13px;color:var(--muted);margin:0 0 18px;display:flex;align-items:center;gap:8px}
 .breadcrumb a {color:var(--muted)}
-.hero {padding:30px 0 31px;border-bottom: none;margin-bottom:26px}
+.hero {padding:30px 0 31px;border-bottom: 1px solid var(--border);margin-bottom:26px}
 .hero h1 {font-size:clamp(35px,4.6vw,54px);line-height:1.08;letter-spacing:-.047em;margin:0 0 15px;max-width:650px;font-weight:720}
 .hero p {font-size:18px;color:var(--muted);max-width:550px;margin:0 0 22px}
 .cta {display:flex;gap:10px;flex-wrap:wrap}
@@ -91,7 +91,7 @@ a:focus-visible,button:focus-visible,input:focus-visible {outline:2px solid var(
 .landing-layout>.sidebar {display:none}
 .landing-layout>.sidebar.open {display:none}
 .home {width:100%;margin:auto}
-.home .hero {border:0;margin:0;padding:72px 0 42px;text-align:left;border-bottom:1px solid var(--border)}
+.home .hero {border:0;margin:0;padding:72px 0 42px;text-align:left;border-bottom:none}
 .home .hero .markdown {padding:0}
 .home .hero .markdown h1 {font-size:clamp(42px,8vw,78px);font-weight:730;line-height:1.04;letter-spacing:-.055em;max-width:850px;margin:0 0 22px}
 .home .hero .markdown p {font-size:19px;color:var(--muted);max-width:740px;margin:0 0 17px}
