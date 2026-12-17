@@ -148,7 +148,7 @@ def page(cfg,current,content,toc,title,nav,source,home=False):
         active=' aria-current="page"' if target==current else ""
         return f'<a href="{url(target)}"{active}>{icon(kind)}<span>{esc(label)}</span></a>'
     docs_link=nav[0][1] if nav else "index.html"
-    top=item("Documentation",docs_link,"book")+f'<a href="{esc(cfg["github"])}">{icon("git")}<span>GitHub</span></a>'
+    top=item("Documentation",docs_link,"book")+f'<a href="{esc(cfg["github"])}">{icon("git")}<span>View on GitHub</span></a>'
     # Brand provides home navigation; docs sidebar is for page-level links only.
     sidebar='<div class="side-label">Documentation</div>'+''.join(item(a,b) for a,b in nav)
     outline='<aside class="toc"><strong>'+icon("list")+' On this page</strong>'+''.join(f'<a class="level{level}" href="#{esc(id_)}">{esc(text)}</a>' for id_,text,level in toc)+'</aside>' if toc else '<aside></aside>'
